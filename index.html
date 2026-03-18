@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2700% Pace Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .column .card {
+      flex: 1;
+    }
+
+    .card {
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .value {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .value.small {
+      font-size: 1.45rem;
+    }
+
+    .hint {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .status {
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #0b1220;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      position: sticky;
+      top: 0;
+    }
+
+    tr.current-week {
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    tr.hit-fast {
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    tr.hit-slow {
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    tr.missed-goal {
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    tr.future-week {
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .foot {
+      color: var(--muted);
+      margin-top: 16px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      .value { font-size: 1.65rem; }
+      th, td { font-size: 0.92rem; }
+      input[type="number"] { width: 90px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>2700% Pace Tracker</h1>
+    
+
+    <div class="grid">
+      <div class="column">
+        <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="label">Total completed</div>
+          <div class="value" id="completedValue">0%</div>
+          <div class="hint" id="remainingValue">2700% remaining</div>
+        </div>
+
+        <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="label">Fast pace needed</div>
+          <div class="value small" id="fastDaily">0% / day</div>
+        </div>
+
+        <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="label">Slow pace needed</div>
+          <div class="value small" id="slowDaily">0% / day</div>
+        </div>
+      </div>
+
+      <div class="column">
+        <div class="card" style="height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+          <div class="label">Daily progress</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; align-items:end;">
+            <div>
+              <div class="hint" style="margin-top:0; margin-bottom:6px;">Today's fast-pace goal</div>
+              <div class="value small" id="dailyAutoGoal">0%</div>
+            </div>
+            <div>
+              <div class="hint" style="margin-top:0; margin-bottom:6px;">Completed today</div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input type="number" min="0" step="1" id="dailyDoneInput" value="0" />
+                <button id="clockOutButton" type="button">Clock out</button>
+              </div>
+            </div>
+          </div>
+          <div style="width:100%; height:18px; background:#0b1220; border:1px solid var(--border); border-radius:999px; overflow:hidden; margin-bottom:8px;">
+            <div id="dailyProgressFill" style="height:100%; width:0%; background:var(--accent);"></div>
+          </div>
+          <div class="hint" id="dailyProgressText">0% of daily goal completed</div>
+
+          <div class="hint" style="margin-top:16px; margin-bottom:6px;">Weekly progress</div>
+          <div style="width:100%; height:18px; background:#0b1220; border:1px solid var(--border); border-radius:999px; overflow:hidden; margin-bottom:8px;">
+            <div id="weeklyProgressFill" style="height:100%; width:0%; background:var(--good);"></div>
+          </div>
+          <div class="hint" id="weeklyProgressText">0% of weekly goal completed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+
+    <table>
+      <thead>
+        <tr>
+          <th>Week</th>
+          <th>Date Range</th>
+          <th>Entered Completion</th>
+          <th>Weekly Final</th>
+          <th>Fast Pace Needed After This Week</th>
+          <th>Slow Pace Needed After This Week</th>
+        </tr>
+      </thead>
+      <tbody id="weekTableBody"></tbody>
+    </table>
+
+    <div class="foot">
+      The pace columns show the average percentage per day you would need <strong>after</strong> that week, based on everything entered up to that point. You can use this as a rolling target setter.
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQsaIMmOAykjI0IM4OJoWzJzb5E6g6eW0",
+      authDomain: "completion-tracker-73c3d.firebaseapp.com",
+      projectId: "completion-tracker-73c3d",
+      storageBucket: "completion-tracker-73c3d.firebasestorage.app",
+      messagingSenderId: "49835669094",
+      appId: "1:49835669094:web:9a168516dbd6d063d6dfa7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const TARGET = 2700;
+    const START_DATE = new Date('2026-03-15T00:00:00');
+    const FAST_DEADLINE = new Date('2026-06-24T23:59:59');
+    const SLOW_DEADLINE = new Date('2026-08-02T23:59:59');
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+    let data = {};
+    let dailyData = { done: 0 };
+
+    async function loadData() {
+      const ref = doc(db, "tracker", "main");
+      const snap = await getDoc(ref);
+      if (snap.exists()) {
+        const d = snap.data();
+        data = d.weekly || {};
+        dailyData = d.daily || { done: 0 };
+      }
+    }
+
+    async function saveData() {
+      const ref = doc(db, "tracker", "main");
+      await setDoc(ref, {
+        weekly: data,
+        daily: dailyData
+      });
+    }
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function formatDate(date) {
+      return date.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function daysInclusive(from, to) {
+      const a = startOfDay(from);
+      const b = startOfDay(to);
+      return Math.floor((b - a) / MS_PER_DAY) + 1;
+    }
+
+    function clamp(n, min, max) {
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function countWorkdays(from, to) {
+      let count = 0;
+      let d = startOfDay(from);
+      const end = startOfDay(to);
+      while (d <= end) {
+        const day = d.getDay();
+        if (day !== 0 && day !== 6) count++;
+        d = addDays(d, 1);
+      }
+      return count;
+    }
+
+    function buildWeeks() {
+      const builtWeeks = [];
+      let weekStart = new Date(START_DATE);
+      let index = 0;
+      while (weekStart <= SLOW_DEADLINE) {
+        const weekEnd = addDays(weekStart, 6);
+        builtWeeks.push({
+          index,
+          start: new Date(weekStart),
+          end: weekEnd > SLOW_DEADLINE ? new Date(SLOW_DEADLINE) : weekEnd
+        });
+        weekStart = addDays(weekStart, 7);
+        index++;
+      }
+      return builtWeeks;
+    }
+
+    function calcDailyNeeded(remainingPercent, fromDate, deadline, workdaysOnly = false) {
+      const from = startOfDay(fromDate);
+      const end = startOfDay(deadline);
+      const daysLeft = workdaysOnly
+        ? countWorkdays(from, end)
+        : Math.floor((end - from) / MS_PER_DAY) + 1;
+
+      if (remainingPercent <= 0) return { daily: 0, daysLeft: Math.max(0, daysLeft) };
+      if (daysLeft <= 0) return { daily: Infinity, daysLeft: 0 };
+
+      return { daily: remainingPercent / daysLeft, daysLeft };
+    }
+
+    const weeks = buildWeeks();
+
+    function getCurrentWeekIndex() {
+      const today = startOfDay(new Date());
+      const found = weeks.findIndex(w => today >= startOfDay(w.start) && today <= startOfDay(w.end));
+      return found >= 0 ? found : 0;
+    }
+
+    function getFastWeeklyTargetForIndex(i, totalFastDays) {
+      const elapsedFastDays = countWorkdays(START_DATE, startOfDay(weeks[i].end));
+      const fastCumulativeTarget = Math.min(TARGET, (elapsedFastDays / totalFastDays) * TARGET);
+      const prev = i > 0
+        ? Math.min(TARGET, (countWorkdays(START_DATE, startOfDay(weeks[i - 1].end)) / totalFastDays) * TARGET)
+        : 0;
+      return Math.max(0, fastCumulativeTarget - prev);
+    }
+
+    async function render() {
+      const body = document.getElementById('weekTableBody');
+      body.innerHTML = '';
+
+      const totalFastDays = countWorkdays(START_DATE, startOfDay(FAST_DEADLINE));
+      const totalSlowDays = daysInclusive(START_DATE, SLOW_DEADLINE);
+      const currentWeekIndex = getCurrentWeekIndex();
+      const today = startOfDay(new Date());
+
+      let cumulative = 0;
+
+      weeks.forEach((week, i) => {
+        const weekValue = Number(data[i] || 0);
+        cumulative += weekValue;
+
+        const fastCum = Math.min(TARGET, (countWorkdays(START_DATE, startOfDay(week.end)) / totalFastDays) * TARGET);
+        const slowCum = Math.min(TARGET, (daysInclusive(START_DATE, week.end) / totalSlowDays) * TARGET);
+        const weeklyFinalTarget = getFastWeeklyTargetForIndex(i, totalFastDays);
+
+        const tr = document.createElement('tr');
+        const isPast = startOfDay(week.end) < today;
+        const isFuture = startOfDay(week.start) > today;
+
+        if (isFuture) tr.classList.add('future-week');
+        else if (cumulative >= fastCum) tr.classList.add('hit-fast');
+        else if (cumulative >= slowCum) tr.classList.add('hit-slow');
+        else if (isPast) tr.classList.add('missed-goal');
+
+        if (i === currentWeekIndex) tr.classList.add('current-week');
+
+        tr.innerHTML = `
+          <td><strong>Week ${i + 1}</strong></td>
+          <td>${formatDate(week.start)} – ${formatDate(week.end)}</td>
+          <td><input type="number" value="${weekValue}" data-week="${i}" /></td>
+          <td>${weeklyFinalTarget.toFixed(0)}%</td>
+        `;
+
+        body.appendChild(tr);
+      });
+
+      document.querySelectorAll('input[data-week]').forEach(input => {
+        input.addEventListener('input', async (e) => {
+          const idx = e.target.dataset.week;
+          data[idx] = clamp(Number(e.target.value || 0), 0, 99999);
+          await saveData();
+          render();
+        });
+      });
+    }
+
+    document.getElementById('dailyDoneInput').addEventListener('input', async (e) => {
+      dailyData.done = clamp(Number(e.target.value || 0), 0, 99999);
+      await saveData();
+      render();
+    });
+
+    document.getElementById('clockOutButton').addEventListener('click', async () => {
+      const i = getCurrentWeekIndex();
+      data[i] = (Number(data[i]) || 0) + (Number(dailyData.done) || 0);
+      dailyData.done = 0;
+      await saveData();
+      render();
+    });
+
+    await loadData();
+    render();
+  </script>
+</body>
+</html>
